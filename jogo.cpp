@@ -10,19 +10,19 @@
 static std::mt19937 gerador{std::random_device{}()};
 
 // Devolve true se a posicao p esta ocupada por algum pedaco da cobra.
-static bool naCobra(const std::vector<Pos>& cobra, Pos p) {
-    for (const Pos& parte : cobra) {
+static bool naCobra(const std::vector<Tipo>& cobra, Tipo p) {
+    for (const Tipo& parte : cobra) {
         if (parte.x == p.x && parte.y == p.y) return true;
     }
     return false;
 }
 
 // Devolve uma posicao aleatoria do tabuleiro que NAO esta sobre a cobra.
-static Pos sortearComida(const std::vector<Pos>& cobra) {
-    std::uniform_int_distribution<int> sorteiaX(0, LARGURA - 1);
-    std::uniform_int_distribution<int> sorteiaY(0, ALTURA - 1);
+static Tipo sortearComida(const std::vector<Tipo>& cobra) {
+    std::uniform_int_distribution<int> sorteiaX(0, largura - 1);
+    std::uniform_int_distribution<int> sorteiaY(0, altura - 1);
 
-    Pos comida;
+    Tipo comida;
     do {
         comida = { sorteiaX(gerador), sorteiaY(gerador) };
     } while (naCobra(cobra, comida));
@@ -35,17 +35,21 @@ static Pos sortearComida(const std::vector<Pos>& cobra) {
 
 Jogo novoJogo() {
     Jogo jogo;
-    // TODO: cobra com 1 pedaco no centro ({ LARGURA / 2, ALTURA / 2 })
-    // TODO: direcao inicial = Direcao::Direita
-    // TODO: pontos = 0 e fimDeJogo = false
-    // TODO: comida = sortearComida(jogo.cobra)   (depois de criar a cobra!)
+    jogo.cobra.push_back({ largura / 2, altura / 2 });
+    jogo.direcao = direcao::direita;
+    jogo.pontos = 0;
+    jogo.fimDeJogo = false;
+    jogo.comida = sortearComida(jogo.cobra);
     return jogo;
 }
 
-void mudarDirecao(Jogo& jogo, Direcao nova) {
-    // TODO: se 'nova' for o oposto da direcao atual, ignore.
-    //       senao, jogo.direcao = nova;
-    (void)jogo; (void)nova;
+void mudarDirecao(Jogo& jogo, direcao nova) {
+    const bool opostas =
+        (jogo.direcao == direcao::cima && nova == direcao::baixo) ||
+        (jogo.direcao == direcao::baixo && nova == direcao::cima) ||
+        (jogo.direcao == direcao::esquerda && nova == direcao::direita) ||
+        (jogo.direcao == direcao::direita && nova == direcao::esquerda);
+    if (!opostas) jogo.direcao = nova;
 }
 
 void atualizar(Jogo& jogo) {
