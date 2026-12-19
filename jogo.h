@@ -10,6 +10,7 @@ struct Jogo {
     Direcao direcao;
     int pontos;
     bool fimDeJogo;
+    bool venceu;
 };
 
 Jogo novoJogo();

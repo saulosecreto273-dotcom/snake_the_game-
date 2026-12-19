@@ -1,6 +1,6 @@
 #pragma once
 
-void termminalRaw();
+bool terminalRaw();
 void terminalRestaurar();
 char lerTecla();
 void limparTela();

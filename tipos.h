@@ -1,16 +1,16 @@
 #pragma once
 
-struct Tipo {
-    int x; // coluna 
+struct Pos {
+    int x; // coluna
     int y; // linha
 };
-enum class direcao {
-        cima,
-        baixo,
-        esquerda,
-        direita
+enum class Direcao {
+    cima,
+    baixo,
+    esquerda,
+    direita
 };
 
-constexpr int largura = 30;
-constexpr int altura = 15;
+constexpr int LARGURA = 30;
+constexpr int ALTURA = 15;
 

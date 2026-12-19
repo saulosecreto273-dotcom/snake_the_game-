@@ -1,7 +1,7 @@
 # 📄 `tipos.h`: os tipos do jogo
 
 **Ordem de construção:** 1º (comece por aqui)
-**Arquivos:** só `src/tipos.h` (não tem `.cpp`)
+**Arquivo:** `tipos.h` (não tem `.cpp`)
 
 ## Para que serve
 É o "dicionário" do projeto: define os tipos e constantes que todos os outros arquivos usam. Como só tem declarações, não precisa de `.cpp`.
@@ -32,9 +32,9 @@ struct Pos {
 
 ### 3. A direção
 ```cpp
-enum class Direcao { Cima, Baixo, Esquerda, Direita };
+enum class Direcao { cima, baixo, esquerda, direita };
 ```
-Por que `enum class` e não `enum`? Porque o uso fica `Direcao::Cima`, o que evita conflito de nomes e deixa o código legível.
+Por que `enum class` e não `enum`? Porque o uso fica `Direcao::cima`, o que evita conflito de nomes e deixa o código legível.
 
 ### 4. As constantes
 ```cpp
@@ -50,11 +50,11 @@ Porque nada aqui "executa": são só tipos e constantes. O `.cpp` é para funç�
 Crie um `teste.cpp` temporário:
 ```cpp
 #include <iostream>
-#include "src/tipos.h"
+#include "tipos.h"
 
 int main() {
     Pos p = {3, 4};
-    Direcao d = Direcao::Cima;
+    Direcao d = Direcao::cima;
     std::cout << p.x << "," << p.y << " " << LARGURA << "x" << ALTURA << "\n";
     (void)d;
 }
