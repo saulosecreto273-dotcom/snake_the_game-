@@ -1,34 +1,37 @@
-# 📄 `tipos.h`: os tipos do jogo
+# 📄 `jogo.h` / `jogo.cpp`: as regras do jogo
 
 **Ordem de construção:** 1º (comece por aqui)
 **Arquivo:** `tipos.h` (não tem `.cpp`)
 
 ## Para que serve
-É o "dicionário" do projeto: define os tipos e constantes que todos os outros arquivos usam. Como só tem declarações, não precisa de `.cpp`.
+Guarda o **estado** do jogo e as **regras**. Este módulo **não desenha nada e não lê tecla**: só calcula. É isso que o deixa fácil de testar e de entender.
 
 ## O que você vai criar
-1. Uma `struct Pos` com `x` e `y`.
-2. Um `enum class Direcao` com 4 valores.
-3. Duas constantes: `LARGURA` e `ALTURA`.
 
-## Passo a passo
+| Item | Função |
+|---|---|
+| `struct Jogo` | Guarda cobra, comida, direção, pontos e se acabou |
+| `novoJogo()` | Cria o jogo inicial |
+| `mudarDirecao()` | Troca a direção (sem virar 180°) |
+| `atualizar()` | Avança um passo |
+| `esperaMs()` | Quanto esperar entre passos (velocidade) |
+| `naCobra()` *(privada)* | Essa posição está ocupada pela cobra? |
+| `sortearComida()` *(privada)* | Escolhe um lugar livre pra comida |
 
-### 1. Proteção contra inclusão dupla
-A primeira linha de **todo** `.h` é:
+## Passo 1: `jogo.h`
 ```cpp
 #pragma once
-```
-Sem ela, se dois arquivos incluírem `tipos.h` ao mesmo tempo, o compilador reclama de definição repetida.
 
-### 2. A posição
-Uma coordenada no tabuleiro:
-```cpp
-struct Pos {
-    int x;   // coluna
-    int y;   // linha
+#include <vector>
+#include "tipos.h"
+
+struct Jogo {
+    std::vector<Pos> cobra;   // cobra[0] e a cabeca
+    Pos comida;
+    Direcao direcao;
+    int pontos;
+    bool fimDeJogo;
 };
-```
-> `y` cresce **para baixo** no terminal. Linha 0 é a de cima.
 
 ### 3. A direção
 ```cpp
@@ -36,19 +39,50 @@ enum class Direcao { cima, baixo, esquerda, direita };
 ```
 Por que `enum class` e não `enum`? Porque o uso fica `Direcao::cima`, o que evita conflito de nomes e deixa o código legível.
 
-### 4. As constantes
+## Passo 2: `jogo.cpp`, funções privadas
+Comece com os includes e o gerador de números aleatórios:
 ```cpp
-constexpr int LARGURA = 30;
-constexpr int ALTURA  = 15;
+#include "jogo.h"
+#include <random>
+
+static std::mt19937 gerador{std::random_device{}()};
 ```
-`constexpr` = valor conhecido na compilação. É melhor que `#define` porque tem tipo.
 
-## Por que não tem `.cpp`?
-Porque nada aqui "executa": são só tipos e constantes. O `.cpp` é para funções com corpo.
+**`naCobra(cobra, p)`**: percorra o `vector` e devolva `true` se algum pedaço tiver o mesmo `x` e `y` de `p`.
 
-## Como testar
-Crie um `teste.cpp` temporário:
+**`sortearComida(cobra)`**: sorteie `x` entre `0` e `LARGURA-1` e `y` entre `0` e `ALTURA-1` com `std::uniform_int_distribution<int>`. Repita (`do { } while`) enquanto a posição estiver sobre a cobra.
+
+Marque essas duas como `static`.
+
+## Passo 3: `novoJogo()`
+- Cobra com **um** pedaço no centro: `{ LARGURA / 2, ALTURA / 2 }`
+- Direção: `Direcao::Direita`
+- `pontos = 0`, `fimDeJogo = false`
+- Comida: `sortearComida(...)` (depois de criar a cobra!)
+
+## Passo 4: `mudarDirecao()`
+Se a nova direção é **o oposto** da atual (Cima↔Baixo, Esquerda↔Direita), **ignore**. Senão, atribua. Sem isso, a cobra vira 180° e "se come" instantaneamente.
+
+## Passo 5: `atualizar()`: o coração
+Siga esta receita, sempre nesta ordem:
+
+1. **Calcule a nova cabeça:** copie `cobra[0]` e mude `x` ou `y` em 1 conforme a direção (`switch`).
+2. **Colisão:** se saiu do tabuleiro (`x < 0`, `x >= LARGURA`, `y < 0`, `y >= ALTURA`) **ou** `naCobra(...)`: `fimDeJogo = true; return;`
+3. **Entre a cabeça nova na cobra:** `cobra.insert(cobra.begin(), cabeca);`
+4. **Comeu?** (cabeça na mesma posição da comida)
+   - Sim: some 10 pontos e sorteie nova comida. **Não** remova a cauda: a cobra cresceu.
+   - Não: `cobra.pop_back();`: a cobra só andou.
+
+> 🧠 **A ideia central do jogo:** andar = entra cabeça + sai cauda. Crescer = entra cabeça e a cauda fica.
+
+**Caso especial:** se a cobra ocupar o tabuleiro inteiro (`cobra.size() == LARGURA * ALTURA`), o `sortearComida` entraria em loop infinito. Trate: marque `fimDeJogo = true` (você ganhou!) em vez de sortear.
+
+## Passo 6: `esperaMs()`
+Começa em 150 ms e diminui 3 ms a cada comida (`pontos / 10`), com mínimo de 60 ms.
+
+## Como testar (sem tela nenhuma)
 ```cpp
+// teste.cpp
 #include <iostream>
 #include "tipos.h"
 
@@ -60,14 +94,24 @@ int main() {
 }
 ```
 ```bash
-g++ -std=c++17 -Wall -Wextra teste.cpp -o teste && ./teste
+g++ -std=c++17 -Wall -Wextra teste.cpp src/jogo.cpp -o teste && ./teste
 ```
-Esperado: `3,4 30x15`. Depois apague o `teste.cpp`.
+Esperado: o `x` aumenta de 1 em 1, depois o `y` diminui, e no final `fim? 1`.
 
 ## ✅ Checklist
-- [ ] `#pragma once` na primeira linha
-- [ ] `Pos`, `Direcao`, `LARGURA`, `ALTURA` definidos
-- [ ] Compila sem avisos
+- [ ] A cobra anda para a direita sozinha
+- [ ] `mudarDirecao(Cima)` faz subir; `mudarDirecao(Esquerda)` enquanto vai pra direita é ignorado
+- [ ] Bater na parede ativa `fimDeJogo`
+- [ ] Comer aumenta o tamanho da cobra e os pontos
+- [ ] A comida nunca nasce em cima da cobra
+
+## ⚠️ Erros comuns
+| Sintoma | Causa |
+|---|---|
+| Cobra não cresce | Fez `pop_back()` mesmo depois de comer |
+| Cobra cresce sempre | Esqueceu o `pop_back()` no caso de não comer |
+| Crash ao iniciar | Sorteou a comida antes de criar a cobra |
+| `undefined reference to atualizar` | Esqueceu de incluir `src/jogo.cpp` no comando |
 
 ## 🎯 Desafio
 Mude `LARGURA` e `ALTURA` e veja que o resto do jogo se adapta sozinho (quando estiver pronto). Esse é o benefício de usar constantes.
