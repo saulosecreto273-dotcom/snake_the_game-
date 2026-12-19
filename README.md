@@ -1,83 +1,37 @@
-# snake_the_game-
-is the snake game made in c++
+# Jogo da cobrinha em C++
 
-# 🐍 Cobrinha em C++: projeto com vários arquivos
+Jogo da cobrinha em C++ com módulos separados para os tipos, as regras do jogo
+e a entrada pelo terminal. O jogo roda em um terminal Linux, macOS ou WSL.
 
-Aqui o foco é **organizar um programa em módulos**, além de fazer a cobrinha funcionar.
+## Requisitos
 
-## Estrutura
+- Compilador C++17, como `g++`
+- `make`
+- Terminal compatível com os recursos POSIX usados pelo módulo `terminal.cpp`
 
-| Arquivo | Responsabilidade |
-|---|---|
-| `tipos.h` | `Pos`, `Direcao`, `LARGURA`, `ALTURA` (só declarações, sem `.cpp`) |
-| `jogo.h/.cpp` | `struct Jogo` e as regras: mover, colidir, comer, pontuar |
-| `tela.h/.cpp` | Desenhar o tabuleiro em ASCII |
-| `terminal.h/.cpp` | Ler tecla sem Enter (caixa-preta, estude depois) |
-| `recorde.h/.cpp` | Ler e gravar o recorde com `fstream` |
-| `main.cpp` | Junta tudo no loop do jogo |
-| `Makefile` | Compila cada `.cpp` e liga tudo |
+## Compilar e executar
 
-Regra de ouro: **cada módulo faz uma coisa**. O `jogo` não sabe desenhar, a `tela` não sabe as regras.
+Abra um terminal na pasta do projeto e rode:
 
-## Como os arquivos se conectam
-
-**`.h` (cabeçalho):** diz *o que existe* (declarações).
-```cpp
-// jogo.h
-void atualizar(Jogo& jogo);
-```
-
-**`.cpp`:** diz *como funciona* (definições).
-```cpp
-// jogo.cpp
-#include "jogo.h"
-void atualizar(Jogo& jogo) { /* ... */ }
-```
-
-**Quem usa, inclui o `.h`:**
-```cpp
-// main.cpp
-#include "jogo.h"
-```
-
-- `#pragma once` no topo de todo `.h` evita incluir o mesmo arquivo duas vezes.
-- `#include <vector>` (aspas angulares) é da biblioteca padrão. `#include "jogo.h"` (aspas) é seu.
-- `static` numa função do `.cpp` a deixa **privada** daquele arquivo (ex.: `naCobra`, `sortearComida`).
-
-## Compilação em duas fases
-
-1. **Compilar:** cada `.cpp` vira um `.o` (código de máquina ainda com "buracos").
-2. **Ligar (link):** junta todos os `.o` e resolve os buracos, gerando `snake`.
-
-O `make` faz isso e só recompila o que mudou.
-
-## Bibliotecas padrão usadas
-
-| Biblioteca | Pra quê |
-|---|---|
-| `<vector>` | Cobra e tabuleiro |
-| `<string>` | Montar o desenho antes de imprimir |
-| `<random>` | Sortear a comida (`mt19937`, `uniform_int_distribution`) |
-| `<chrono>` + `<thread>` | Controlar a velocidade (`sleep_for`) |
-| `<fstream>` | Recorde em `recorde.txt` |
-| `<iostream>` | Saída no terminal |
-
-## Compilar e rodar
-```bash
+```sh
 make
 ./snake
 ```
 
-## Erros típicos
+O `make` compila o jogo em C++17 e cria o executável `snake`. O arquivo
+`test.cpp` é um exemplo independente e não entra no jogo.
 
-| Erro | Causa |
-|---|---|
-| `undefined reference to 'atualizar'` | Esqueceu de compilar/ligar o `.cpp`, ou declarou no `.h` e não definiu |
-| `multiple definition of ...` | Definiu função no `.h` (só declare lá) |
-| `'Jogo' does not name a type` | Faltou `#include "jogo.h"` |
+## Controles
 
-## Desafios
-- Mapa que atravessa as bordas
-- Obstáculos fixos
-- Menu inicial e "jogar de novo"
-- Trocar `vector` por `deque` e comparar
+- `W`, `A`, `S`, `D` ou as setas: mover a cobra
+- `Q`: sair durante a partida
+- `R`: começar outra partida depois de perder ou vencer
+
+Comer a comida vale 10 pontos. A cobra acelera conforme a pontuação aumenta.
+Bater na parede ou no próprio corpo encerra a partida.
+
+## Limpar os arquivos gerados
+
+```sh
+make clean
+```

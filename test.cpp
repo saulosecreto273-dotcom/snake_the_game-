@@ -2,10 +2,9 @@
 #include "tipos.h"
 
 int main() {
-    Tipo p;
-    p.x = 10;
-    p.y = 30;
-    direcao d = direcao::baixo;
+    Pos p{10, 30};
+    Direcao d = Direcao::baixo;
 
-    std::cout << "posicao: (  << p.x << p.y) " << std::endl;
+    std::cout << "posicao: (" << p.x << ", " << p.y << ")" << std::endl;
+    (void)d;
 }

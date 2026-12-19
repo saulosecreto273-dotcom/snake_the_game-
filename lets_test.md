@@ -1,8 +1,7 @@
 # 📄 `jogo.h` / `jogo.cpp`: as regras do jogo
 
-**Ordem de construção:** 3º (o módulo mais importante)
-**Arquivos:** `src/jogo.h` e `src/jogo.cpp`
-**Depende de:** `tipos.h`
+**Ordem de construção:** 1º (comece por aqui)
+**Arquivo:** `tipos.h` (não tem `.cpp`)
 
 ## Para que serve
 Guarda o **estado** do jogo e as **regras**. Este módulo **não desenha nada e não lê tecla**: só calcula. É isso que o deixa fácil de testar e de entender.
@@ -34,12 +33,11 @@ struct Jogo {
     bool fimDeJogo;
 };
 
-Jogo novoJogo();
-void mudarDirecao(Jogo& jogo, Direcao nova);
-void atualizar(Jogo& jogo);
-int  esperaMs(const Jogo& jogo);
+### 3. A direção
+```cpp
+enum class Direcao { cima, baixo, esquerda, direita };
 ```
-Repare: `naCobra` e `sortearComida` **não** aparecem aqui. São detalhes internos.
+Por que `enum class` e não `enum`? Porque o uso fica `Direcao::cima`, o que evita conflito de nomes e deixa o código legível.
 
 ## Passo 2: `jogo.cpp`, funções privadas
 Comece com os includes e o gerador de números aleatórios:
@@ -86,20 +84,13 @@ Começa em 150 ms e diminui 3 ms a cada comida (`pontos / 10`), com mínimo de 6
 ```cpp
 // teste.cpp
 #include <iostream>
-#include "src/jogo.h"
+#include "tipos.h"
 
 int main() {
-    Jogo j = novoJogo();
-    for (int i = 0; i < 5; i++) {
-        atualizar(j);
-        std::cout << "cabeca: " << j.cobra[0].x << "," << j.cobra[0].y << "\n";
-    }
-    mudarDirecao(j, Direcao::Cima);
-    atualizar(j);
-    std::cout << "cabeca: " << j.cobra[0].x << "," << j.cobra[0].y << "\n";
-    // forcar colisao com a parede:
-    for (int i = 0; i < 100 && !j.fimDeJogo; i++) atualizar(j);
-    std::cout << "fim? " << j.fimDeJogo << "\n";
+    Pos p = {3, 4};
+    Direcao d = Direcao::cima;
+    std::cout << p.x << "," << p.y << " " << LARGURA << "x" << ALTURA << "\n";
+    (void)d;
 }
 ```
 ```bash
@@ -122,6 +113,5 @@ Esperado: o `x` aumenta de 1 em 1, depois o `y` diminui, e no final `fim? 1`.
 | Crash ao iniciar | Sorteou a comida antes de criar a cobra |
 | `undefined reference to atualizar` | Esqueceu de incluir `src/jogo.cpp` no comando |
 
-## 🎯 Desafios
-- Fazer a parede "dar a volta": `x = (x + LARGURA) % LARGURA`
-- Adicionar um campo `pausado` em `Jogo`
+## 🎯 Desafio
+Mude `LARGURA` e `ALTURA` e veja que o resto do jogo se adapta sozinho (quando estiver pronto). Esse é o benefício de usar constantes.
