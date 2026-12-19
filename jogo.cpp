@@ -9,8 +9,8 @@
 static std::mt19937 gerador{std::random_device{}()};
 
 // Devolve true se a posicao p esta ocupada por algum pedaco da cobra.
-static bool naCobra(const std::vector<Tipo>& cobra, Tipo p) {
-    for (const Tipo& parte : cobra) {
+static bool naCobra(const std::vector<Pos>& cobra, Pos p) {
+    for (const Pos& parte : cobra) {
         if (parte.x == p.x && parte.y == p.y) return true;
     }
     return false;

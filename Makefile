@@ -9,7 +9,7 @@ SOURCES   = $(filter-out test.cpp,$(wildcard *.cpp))
 OBJECTS   = $(patsubst %.cpp,$(BUILD_DIR)/%.o,$(SOURCES))
 DEPS      = $(OBJECTS:.o=.d)
 
-.PHONY: all snake clean
+.PHONY: all snake run clean
 
 # Sem main.cpp, 'make' compila os módulos para arquivos objeto. Quando ele
 # existir, 'make' também gera o executável.
@@ -22,6 +22,9 @@ endif
 # Quando main.cpp existir, esta regra gera o executável do jogo.
 snake: $(OBJECTS)
 	$(CXX) $(OBJECTS) $(LDFLAGS) -o $@
+
+run: snake
+	./snake
 
 $(BUILD_DIR)/%.o: %.cpp | $(BUILD_DIR)
 	$(CXX) $(CXXFLAGS) $(DEPFLAGS) -c $< -o $@
